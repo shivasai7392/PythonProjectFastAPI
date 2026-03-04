@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 import database_models
@@ -6,6 +7,12 @@ from database import engine, session
 from models import Product
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 database_models.Base.metadata.create_all(bind=engine)
 
@@ -64,7 +71,7 @@ def update_product(
             setattr(product, key, value)
         db.commit()
         return product
-    return None
+    return {"message": "Product not found"}
 
 
 @app.delete("/products/{product_id}")
@@ -78,4 +85,4 @@ def delete_product(product_id: int, db: Session = Depends(get_db)):
         db.delete(product)
         db.commit()
         return {"message": "Product deleted successfully"}
-    return None
+    return {"message": "Product not found"}
